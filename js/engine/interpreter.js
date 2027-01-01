@@ -1,3 +1,5 @@
+import { lastDigit } from '../utils.js';
+
 export class Interpreter {
   constructor(workspace, runtime) {
     this.workspace = workspace;
@@ -104,8 +106,7 @@ export class Interpreter {
     if (type === 'check_sell') return !!(this.runtime.contract && this.runtime.contract.is_valid_to_sell);
     if (type === 'tick_quote') return Number(this.runtime.lastQuote || 0);
     if (type === 'last_digit') {
-      const digits = String(this.runtime.lastQuote == null ? '' : this.runtime.lastQuote).replace('.', '');
-      return Number(digits.slice(-1) || 0);
+      return Number(lastDigit(this.runtime.lastQuote, this.runtime.lastPip)) || 0;
     }
     if (type === 'text_prompt_ext') {
       const labelBlock = this.inputBlock(block, 'TEXT');

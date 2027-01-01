@@ -2,7 +2,7 @@ import { getState, setState } from './state.js';
 
 export function log(message, level) {
   const entry = {
-    time: new Date().toLocaleTimeString(),
+    time: new Date().toLocaleTimeString([], { hour12: false }),
     message: String(message),
     level: level || '',
   };

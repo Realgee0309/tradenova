@@ -13,6 +13,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>TradeNova — Automated trading bots for Deriv</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,45 +26,58 @@
 <body class="route-dashboard">
   <header class="app-header">
     <a class="brand" href="#dashboard" data-nav="dashboard">
-      <img src="assets/logo.svg" alt="">
+      <img src="assets/logo.svg" alt="" width="32" height="32">
       <strong>TradeNova</strong>
     </a>
     <div class="header-account">
-      <span class="account-chip" id="accountPill">Guest</span>
-      <span class="balance" id="headerBalance">—</span>
-      <button class="text-btn" id="btnHeaderLogin" type="button">Log in</button>
-      <button class="ghost-btn" id="btnHeaderToken" type="button">Token</button>
-      <a class="signup-btn" id="signupLink" href="https://home.deriv.com/dashboard/signup" target="_blank" rel="noopener">Sign up</a>
-      <button class="text-btn hidden" id="btnHeaderLogout" type="button">Log out</button>
+      <div class="account-menu hidden" id="accountMenu">
+        <button class="account-trigger" id="btnAccountMenu" type="button" aria-haspopup="true" aria-expanded="false">
+          <span class="account-chip" id="accountPill">Demo</span>
+          <span class="account-id" id="accountIdLabel"></span>
+          <span class="balance" id="headerBalance">—</span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.2 8 10l4-3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="account-dropdown" id="accountDropdown" hidden>
+          <div class="account-dropdown-head">
+            <span>Accounts</span>
+          </div>
+          <div id="accountMenuList"></div>
+          <button class="account-dropdown-link" id="btnMenuAccount" type="button">Account settings</button>
+          <button class="account-dropdown-link danger" id="btnHeaderLogout" type="button">Log out</button>
+        </div>
+      </div>
+      <button class="text-btn header-btn" id="btnHeaderLogin" type="button">Log in</button>
+      <button class="ghost-btn header-btn" id="btnHeaderToken" type="button">Token</button>
+      <a class="signup-btn header-btn" id="signupLink" href="https://home.deriv.com/dashboard/signup" target="_blank" rel="noopener">Sign up</a>
     </div>
   </header>
 
   <div class="tabbar">
     <nav class="tabs" aria-label="Primary">
       <button data-nav="dashboard" class="active" type="button">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="0.6"/><rect x="9" y="2" width="5" height="5" rx="0.6"/><rect x="2" y="9" width="5" height="5" rx="0.6"/><rect x="9" y="9" width="5" height="5" rx="0.6"/></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="2.2" width="5" height="5" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="8.8" y="2.2" width="5" height="5" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2.2" y="8.8" width="5" height="5" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="8.8" y="8.8" width="5" height="5" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
         <span>Dashboard</span>
       </button>
       <button data-nav="builder" type="button">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5h4.2v3.2H3zm5.8 0H13v3.2H8.8zM3 9.3h4.2V13H3zm5.8 2.1H13V13H8.8z"/></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.4h4.4v3.4H3zm5.6 0H13v3.4H8.6zM3 9.2h4.4V13H3zm5.6 1.8H13V13H8.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
         <span>Bot Builder</span>
       </button>
       <button data-nav="charts" type="button">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 12.5V9.2h2.2v3.3H2.5zm4.4 0V5.4h2.2v7.1H6.9zm4.4 0V3.2h2.2v9.3h-2.2z"/></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 12.6V9.4h2.1v3.2H2.6zm4.3 0V5.6h2.1v7H6.9zm4.4 0V3.4h2.1v9.2h-2.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
         <span>Charts</span>
       </button>
       <button data-nav="run" type="button">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.2h10v1.6H3zm0 4h10v1.6H3zm0 4h7v1.6H3z"/></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
         <span>Run panel</span>
       </button>
       <button data-nav="account" type="button">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.2" r="2.3"/><path d="M3.2 13.2c.6-2.4 2.4-3.6 4.8-3.6s4.2 1.2 4.8 3.6"/></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.3" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.4 13c.6-2.3 2.3-3.4 4.6-3.4s4 1.1 4.6 3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
         <span>Account</span>
       </button>
     </nav>
     <div class="run-controls">
       <button class="run-btn" id="btnRun" type="button">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 2.8v10.4L13.2 8z"/></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.4 2.8v10.4L13 8z"/></svg>
         Run
       </button>
       <button class="stop-btn" id="btnStop" type="button" disabled>Stop</button>
@@ -74,79 +88,114 @@
   <div class="workspace">
     <main>
       <section class="view active" id="view-dashboard">
-        <div class="dash-head">
-          <h1>Load or build your bot</h1>
-          <p>Import a bot XML from this computer or a Google Drive link, open the builder, or start from a quick strategy.</p>
+        <div class="dash-hero">
+          <div class="dash-head">
+            <h1>Load or build your bot</h1>
+            <p>Import a bot XML from this computer or a Google Drive link, open the builder, or start from a quick strategy.</p>
+          </div>
+
+          <div class="load-grid">
+            <button class="load-tile" id="btnImport" type="button">
+              <span class="tile-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <rect x="4.5" y="6.5" width="39" height="26.5" rx="3.4" fill="#1a5270"/>
+                  <rect x="8" y="10" width="32" height="19.4" rx="1.6" fill="#eaf4fb"/>
+                  <path d="M12.8 24.6 19.1 18.2 24.4 22.1 35.2 14.6" fill="none" stroke="#1b6ec2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="35.2" cy="14.6" r="1.7" fill="#1b6ec2"/>
+                  <rect x="20.4" y="33" width="7.2" height="4.4" rx="0.8" fill="#1a5270"/>
+                  <rect x="12.6" y="37.4" width="22.8" height="3.8" rx="1.9" fill="#1a5270"/>
+                </svg>
+              </span>
+              <span class="tile-label">My computer</span>
+            </button>
+            <button class="load-tile" id="btnDrive" type="button">
+              <span class="tile-icon" aria-hidden="true">
+                <svg viewBox="0 0 87.3 78">
+                  <path fill="#0066da" d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z"/>
+                  <path fill="#00ac47" d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0-1.2 4.5h27.5z"/>
+                  <path fill="#ea4335" d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z"/>
+                  <path fill="#00832d" d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z"/>
+                  <path fill="#2684fc" d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z"/>
+                  <path fill="#ffba00" d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z"/>
+                </svg>
+              </span>
+              <span class="tile-label">Google Drive</span>
+            </button>
+            <button class="load-tile" id="btnScratch" type="button">
+              <span class="tile-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <path fill="#123f5c" d="M5 11a2 2 0 0 1 2-2h15v6.09a3.4 3.4 0 1 0 0 4.82V26h-6.09a3.4 3.4 0 1 1-4.82 0H5z"/>
+                  <path fill="#7ebfb0" d="M5 26h6.09a3.4 3.4 0 1 0 4.82 0H22v6.09a3.4 3.4 0 1 1 0 4.82V43H7a2 2 0 0 1-2-2z"/>
+                  <path fill="#2f6fed" d="M22 26h6.09a3.4 3.4 0 1 0 4.82 0H39v15a2 2 0 0 1-2 2H22v-6.09a3.4 3.4 0 1 0 0-4.82z"/>
+                  <path fill="#e9a820" d="M25.5 5.5h15a2 2 0 0 1 2 2v15h-6.09a3.4 3.4 0 1 1-4.82 0H25.5v-6.09a3.4 3.4 0 1 1 0-4.82z"/>
+                </svg>
+              </span>
+              <span class="tile-label">Bot Builder</span>
+            </button>
+            <button class="load-tile" id="btnQuick" type="button">
+              <span class="tile-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <rect x="8.5" y="5.5" width="31" height="37" rx="3.6" fill="#ffffff" stroke="#c5ced4" stroke-width="1.5"/>
+                  <path d="M8.5 9.1c0-2 1.6-3.6 3.6-3.6h23.8c2 0 3.6 1.6 3.6 3.6V14H8.5V9.1z" fill="#0f4c6e"/>
+                  <rect x="14" y="28.2" width="5" height="9.4" rx="1.1" fill="#1b6ec2"/>
+                  <rect x="21.5" y="23.4" width="5" height="14.2" rx="1.1" fill="#0f7b4c"/>
+                  <rect x="29" y="18.8" width="5" height="18.8" rx="1.1" fill="#c9842a"/>
+                  <path d="M15.2 24.8 22.6 20.6 29.2 23.1 35.6 16.4" fill="none" stroke="#0f3d3e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="tile-label">Quick strategy</span>
+            </button>
+          </div>
+          <input class="hidden" type="file" id="xmlFile" accept=".xml,text/xml,application/xml">
+          <div class="row community" id="communityLinks" hidden></div>
+          <button class="help-jump" id="btnHelpJump" type="button">Guide and FAQ</button>
         </div>
 
-        <div class="load-grid">
-          <button class="load-tile" id="btnImport" type="button">
-            <span class="tile-icon" aria-hidden="true">
-              <svg viewBox="0 0 48 48"><rect x="9" y="11" width="30" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 37h12M24 31v6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-            </span>
-            <span>My computer</span>
-          </button>
-          <button class="load-tile" id="btnDrive" type="button">
-            <span class="tile-icon" aria-hidden="true">
-              <svg viewBox="0 0 48 48"><path d="M16 14h16l8 14H24L16 14z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 28l6-10 8 14H14L8 28z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 28h18l-6 10H16l6-10z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>
-            </span>
-            <span>Google Drive</span>
-          </button>
-          <button class="load-tile" id="btnScratch" type="button">
-            <span class="tile-icon" aria-hidden="true">
-              <svg viewBox="0 0 48 48"><rect x="8" y="8" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="26" y="8" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="8" y="26" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M33 26v14M26 33h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-            </span>
-            <span>Bot Builder</span>
-          </button>
-          <button class="load-tile" id="btnQuick" type="button">
-            <span class="tile-icon" aria-hidden="true">
-              <svg viewBox="0 0 48 48"><path d="M12 34V22h6v12h-6zm9 0V14h6v20h-6zm9 0V18h6v16h-6z" fill="currentColor"/></svg>
-            </span>
-            <span>Quick strategy</span>
-          </button>
-        </div>
-        <input class="hidden" type="file" id="xmlFile" accept=".xml,text/xml,application/xml">
-
-        <div class="row community" id="communityLinks" hidden></div>
-
-        <section class="info-block">
-          <h2>Guide</h2>
-          <p>Connect a Deriv account, load a strategy, check the live chart, then run the bot. Use a demo account until the rules behave as expected.</p>
-          <ol>
-            <li>Open Account and log in with Deriv, or paste a trade-scoped token.</li>
-            <li>Load a quick strategy or build one in Bot Builder.</li>
-            <li>Check the live chart for the market the bot will trade.</li>
-            <li>Press Run. Watch the summary, transactions, and journal. Press Stop at any time.</li>
-          </ol>
-        </section>
-
-        <section class="info-block">
-          <h2>FAQ</h2>
-          <div class="faq">
-            <details>
-              <summary>What is TradeNova?</summary>
-              <p>TradeNova is an independent no-code bot builder. You assemble trade rules with visual blocks, then the app buys and monitors contracts on your Deriv account.</p>
-            </details>
-            <details>
-              <summary>Where do I find the blocks I need?</summary>
-              <p>Open Bot Builder. The toolbox holds trade parameters, purchase and sell actions, contract results, logic, maths, and variables.</p>
-            </details>
-            <details>
-              <summary>Can I use a Deriv Bot XML file?</summary>
-              <p>Yes, when the file uses the usual Blockly trade definition, purchase, and restart blocks. Review the market and stake before you run.</p>
-            </details>
-            <details>
-              <summary>How do I load a bot from Google Drive?</summary>
-              <p>Share the XML file so anyone with the link can view it, then paste that link. If Drive blocks the download, save the file and use My computer.</p>
-            </details>
-            <details>
-              <summary>Why do I need my own Deriv app id?</summary>
-              <p>The public test id 1089 can stream market prices. Logging in and placing trades requires an app id registered to this site. Put that id in <code>js/config.js</code>.</p>
-            </details>
-            <details>
-              <summary>Does a strategy guarantee profit?</summary>
-              <p>No. Martingale and similar systems can grow the stake quickly after losses. Every contract can lose the full stake.</p>
-            </details>
+        <section class="dash-help">
+          <div class="help-head">
+            <h2>Help</h2>
+            <p>A short path from login to a running bot, plus answers to common questions.</p>
+          </div>
+          <div class="help-tabs" role="tablist" aria-label="Help">
+            <button class="active" data-help="guide" type="button">Guide</button>
+            <button data-help="faq" type="button">FAQ</button>
+          </div>
+          <div class="help-panel active" id="help-guide">
+            <p class="help-lead">Connect a Deriv account, load a strategy, check the live chart, then run the bot. Use a demo account until the rules behave as expected.</p>
+            <ol class="guide-steps">
+              <li><strong>Log in</strong><span>Open Account and sign in with Deriv, or paste a token with Trade access.</span></li>
+              <li><strong>Load a bot</strong><span>Start from a quick strategy or build one in Bot Builder.</span></li>
+              <li><strong>Check the chart</strong><span>Confirm the live market the bot will trade.</span></li>
+              <li><strong>Run and watch</strong><span>Press Run. Follow the summary, transactions, and journal. Press Stop at any time.</span></li>
+            </ol>
+          </div>
+          <div class="help-panel" id="help-faq">
+            <div class="faq">
+              <details>
+                <summary>What is TradeNova?</summary>
+                <p>TradeNova is an independent no-code bot builder. You assemble trade rules with visual blocks, then the app buys and monitors contracts on your Deriv account.</p>
+              </details>
+              <details>
+                <summary>Where do I find the blocks I need?</summary>
+                <p>Open Bot Builder. The toolbox holds trade parameters, purchase and sell actions, contract results, logic, maths, and variables.</p>
+              </details>
+              <details>
+                <summary>Can I use a Deriv Bot XML file?</summary>
+                <p>Yes, when the file uses the usual Blockly trade definition, purchase, and restart blocks. Review the market and stake before you run.</p>
+              </details>
+              <details>
+                <summary>How do I load a bot from Google Drive?</summary>
+                <p>Share the XML file so anyone with the link can view it, then paste that link. If Drive blocks the download, save the file and use My computer.</p>
+              </details>
+              <details>
+                <summary>Why do I need my own Deriv app id?</summary>
+                <p>The public test id 1089 can stream market prices. Logging in and placing trades requires an app id registered to this site. Put that id in <code>js/config.js</code>.</p>
+              </details>
+              <details>
+                <summary>Does a strategy guarantee profit?</summary>
+                <p>No. Martingale and similar systems can grow the stake quickly after losses. Every contract can lose the full stake.</p>
+              </details>
+            </div>
           </div>
         </section>
       </section>
@@ -161,6 +210,11 @@
         </div>
         <div class="builder-shell">
           <div id="blocklyDiv" aria-label="Bot builder workspace"></div>
+          <div class="builder-zoom" role="group" aria-label="Workspace zoom">
+            <button class="ghost-btn" id="btnZoomIn" type="button" aria-label="Zoom in">+</button>
+            <button class="ghost-btn" id="btnZoomOut" type="button" aria-label="Zoom out">−</button>
+            <button class="ghost-btn" id="btnZoomFit" type="button" aria-label="Fit blocks">Fit</button>
+          </div>
         </div>
       </section>
 
@@ -173,7 +227,12 @@
             <small>Last digit <b id="chartDigit">—</b></small>
           </div>
         </div>
-        <div id="chart"></div>
+        <div class="chart-stage">
+          <div id="chart"></div>
+          <div class="chart-skeleton" id="chartSkeleton" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
         <p class="chart-status" id="chartStatus">Connecting to Deriv market data…</p>
       </section>
 
@@ -187,30 +246,39 @@
       <section class="view" id="view-account">
         <div class="account-card">
           <h1>Account</h1>
-          <p>Log in with Deriv, or paste a personal access token. The token stays in this browser and is sent only to Deriv.</p>
-          <div class="row">
-            <button class="primary-btn" id="btnOauth" type="button">Log in with Deriv</button>
-            <button class="ghost-btn" id="btnLogout" type="button">Log out</button>
-          </div>
-          <div class="token-guide">
+          <p class="account-lead">Log in with Deriv, or paste a personal access token. The token stays in this browser and is sent only to Deriv.</p>
+          <section class="account-section">
+            <h2>Sign in</h2>
+            <div class="row">
+              <button class="primary-btn" id="btnOauth" type="button">Log in with Deriv</button>
+              <button class="ghost-btn hidden" id="btnLogout" type="button">Log out</button>
+            </div>
+          </section>
+          <section class="account-section">
             <h2>Connect with a token</h2>
-            <ol>
+            <ol class="token-guide">
               <li>Open the <a id="tokenPageLink" href="https://developers.deriv.com/dashboard/tokens/" target="_blank" rel="noopener">Deriv token page</a> and create a token with Trade access. The older <a id="classicTokenLink" href="https://app.deriv.com/account/api-token" target="_blank" rel="noopener">API token page</a> also works if your account still shows it.</li>
               <li>Paste the token below. A personal access token starts with <code>pat_</code>.</li>
               <li>If Deriv asks for an app id, put the app id that created the token in <code>js/config.js</code>.</li>
             </ol>
-          </div>
-          <div class="field">
-            <label for="tokenInput">API token (Trade scope)</label>
-            <input id="tokenInput" type="password" autocomplete="off" placeholder="Paste a Deriv token">
-          </div>
-          <button class="ghost-btn" id="btnTokenLogin" type="button">Connect token</button>
-          <div class="field">
-            <label for="accountSwitch">Demo or real account</label>
-            <select id="accountSwitch"></select>
-          </div>
-          <p class="muted" id="accountDetails">Not logged in. Market data still works without an account.</p>
-          <p class="muted">App id in use: <strong id="appIdLabel">1089</strong>. Replace <code>APP_ID</code> in <code>js/config.js</code> with your registered Deriv app id, and save this site's URL as the OAuth redirect.</p>
+            <div class="field">
+              <label for="tokenInput">API token (Trade scope)</label>
+              <input id="tokenInput" type="password" autocomplete="off" placeholder="Paste a Deriv token">
+            </div>
+            <button class="ghost-btn" id="btnTokenLogin" type="button">Connect token</button>
+          </section>
+          <section class="account-section">
+            <h2>Session</h2>
+            <div class="field">
+              <label for="accountSwitch">Demo or real account</label>
+              <select id="accountSwitch"></select>
+            </div>
+            <p class="muted" id="accountDetails">Not logged in. Market data still works without an account.</p>
+          </section>
+          <details class="account-note">
+            <summary>App id and redirect</summary>
+            <p class="muted">App id in use: <strong id="appIdLabel">1089</strong>. Replace <code>APP_ID</code> in <code>js/config.js</code> with your registered Deriv app id, and save this site's URL as the OAuth redirect.</p>
+          </details>
           <p><a id="signupLinkAccount" href="https://home.deriv.com/dashboard/signup" target="_blank" rel="noopener">Create Deriv account</a></p>
         </div>
       </section>
@@ -224,22 +292,33 @@
       </div>
       <div class="run-body">
         <div class="run-tab active" id="run-summary">
-          <p class="empty-copy" id="summaryEmpty">When you're ready to trade, press Run. You can track the bot here.</p>
+          <div class="empty-state" id="summaryEmpty">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="10" width="32" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 20h16M16 26h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <p>When you're ready to trade, press Run. You can track the bot here.</p>
+          </div>
+          <div class="summary-list" id="summaryList" hidden></div>
         </div>
         <div class="run-tab" id="run-transactions">
-          <div class="table-wrap">
+          <div class="empty-state" id="txEmpty">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="32" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h32M16 27h8M16 32h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <p>There are no transactions to display.</p>
+          </div>
+          <div class="table-wrap" id="txTable" hidden>
             <table>
               <thead>
-                <tr><th>Time</th><th>Type</th><th>Stake</th><th>Result</th><th>P/L</th></tr>
+                <tr><th>Time</th><th>Contract</th><th class="num">Stake</th><th class="num">P/L</th></tr>
               </thead>
-              <tbody id="txBody">
-                <tr><td colspan="5">There are no transactions to display.</td></tr>
-              </tbody>
+              <tbody id="txBody"></tbody>
             </table>
           </div>
         </div>
         <div class="run-tab" id="run-journal">
-          <div class="journal" id="journal"><div class="empty-copy">There are no messages to display.</div></div>
+          <div class="journal" id="journal">
+            <div class="empty-state">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 10h18l6 6v22H12z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M30 10v6h6M18 24h12M18 30h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <p>There are no messages to display.</p>
+            </div>
+          </div>
         </div>
       </div>
       <div class="run-stats">
@@ -255,15 +334,17 @@
   </div>
 
   <footer class="statusbar">
-    <button class="risk-btn" id="btnRisk" type="button">Risk disclaimer</button>
-    <span class="status-dot" id="connectionDot"></span>
-    <span id="connectionPill">Offline</span>
+    <button class="risk-btn" id="btnRisk" type="button">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.1 14.5 13.5H1.5L8 2.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 6.3v3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.4" r="0.7" fill="currentColor"/></svg>
+      Risk disclaimer
+    </button>
+    <span class="status-live"><span class="status-dot" id="connectionDot"></span><span id="connectionPill">Offline</span></span>
     <span id="clockLabel">—</span>
   </footer>
 
   <div class="modal-backdrop" id="quickModal">
-    <div class="modal">
-      <h2>Quick strategy</h2>
+    <div class="modal" role="dialog" aria-labelledby="quickTitle">
+      <h2 id="quickTitle">Quick strategy</h2>
       <div class="field">
         <label for="qsStrategy">Strategy</label>
         <select id="qsStrategy"></select>
@@ -293,8 +374,8 @@
   </div>
 
   <div class="modal-backdrop" id="driveModal">
-    <div class="modal">
-      <h2>Google Drive</h2>
+    <div class="modal" role="dialog" aria-labelledby="driveTitle">
+      <h2 id="driveTitle">Google Drive</h2>
       <p class="muted">Paste a Google Drive link to a bot XML file that is shared for viewing.</p>
       <div class="field">
         <label for="driveUrl">Drive link</label>
@@ -308,15 +389,15 @@
   </div>
 
   <div class="modal-backdrop" id="riskModal">
-    <div class="modal">
-      <h2>Risk disclaimer</h2>
+    <div class="modal" role="dialog" aria-labelledby="riskTitle">
+      <h2 id="riskTitle">Risk disclaimer</h2>
       <p>Trading involves a real risk of loss. Synthetic indices and other Deriv contracts can expire worthless, and you can lose the entire stake. Past results do not predict future results. Use a demo account while you test, and never trade money you cannot afford to lose. TradeNova is not affiliated with Deriv.</p>
       <button class="primary-btn" id="riskClose" type="button">Close</button>
     </div>
   </div>
 
   <div class="modal-backdrop" id="promptModal">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-labelledby="promptTitle">
       <h2 id="promptTitle">Enter a value</h2>
       <div class="field">
         <label for="promptInput" id="promptLabel">Value</label>
@@ -326,7 +407,7 @@
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status"></div>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

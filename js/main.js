@@ -11,9 +11,14 @@ import {
   loadXml,
   mountBuilder,
   resizeBuilder,
-  frameRoot,
+  frameRootWhenReady,
+  scheduleFrame,
+  fitWorkspace,
+  fitFlyout,
+  zoomBy,
   savedXml,
   setToolboxVisible,
+  syncFlyoutChrome,
 } from './builder/workspace.js';
 import { loadStrategyXml, QUICK_STRATEGIES } from './strategies/loader.js';
 import { renderRun } from './run/panel.js';
@@ -47,11 +52,15 @@ function setBotName(name) {
   $('loadedBotName').textContent = 'Current bot: ' + label;
 }
 
+let shownRoute = '';
+
 function showRoute(route) {
   setState({ route });
   const desktop = window.innerWidth >= 900;
   const builderVisible = route === 'builder' || (route === 'run' && desktop);
   document.body.className = 'route-' + route + (route === 'builder' || route === 'charts' || route === 'run' ? ' show-run' : '') + (document.body.classList.contains('toolbox-open') ? ' toolbox-open' : '');
+  if (route !== shownRoute) document.querySelector('main').scrollTop = 0;
+  shownRoute = route;
   ROUTES.forEach((name) => {
     const view = $('view-' + name);
     if (!view) return;
@@ -62,14 +71,28 @@ function showRoute(route) {
     el.classList.toggle('active', el.getAttribute('data-nav') === route);
   });
   const activeTab = document.querySelector('.tabs [data-nav="' + route + '"]');
-  if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  const tabStrip = document.querySelector('.tabs');
+  if (activeTab && tabStrip) {
+    const left = activeTab.offsetLeft - 12;
+    const right = activeTab.offsetLeft + activeTab.offsetWidth + 12;
+    if (left < tabStrip.scrollLeft) tabStrip.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+    else if (right > tabStrip.scrollLeft + tabStrip.clientWidth) {
+      tabStrip.scrollTo({ left: right - tabStrip.clientWidth, behavior: 'smooth' });
+    }
+  }
   if (builderVisible) {
     mountBuilder($('blocklyDiv'));
-    const narrow = window.innerWidth < 900;
-    if (!narrow) document.body.classList.remove('toolbox-open');
-    setToolboxVisible(!narrow || document.body.classList.contains('toolbox-open'));
+    const compact = window.innerWidth < 768;
+    if (!compact) document.body.classList.remove('toolbox-open');
+    setToolboxVisible(!compact || document.body.classList.contains('toolbox-open'));
     resizeBuilder();
-    frameRoot(narrow);
+    syncFlyoutChrome();
+    requestAnimationFrame(() => {
+      resizeBuilder();
+      scheduleFrame(compact);
+      syncFlyoutChrome();
+      fitFlyout();
+    });
   }
   if (route === 'charts') {
     chart.resize();
@@ -81,9 +104,25 @@ function showRoute(route) {
   }
 }
 
+function setHelpTab(name) {
+  document.querySelectorAll('[data-help]').forEach((button) => {
+    button.classList.toggle('active', button.getAttribute('data-help') === name);
+  });
+  $('help-guide').classList.toggle('active', name === 'guide');
+  $('help-faq').classList.toggle('active', name === 'faq');
+}
+
 function fillSymbols(select) {
   select.innerHTML = SYMBOLS.map((item) => '<option value="' + item[1] + '">' + escapeHtml(item[0]) + '</option>').join('');
   select.value = 'R_100';
+}
+
+function closeAccountMenu() {
+  const dropdown = $('accountDropdown');
+  const trigger = $('btnAccountMenu');
+  if (!dropdown || !trigger) return;
+  dropdown.hidden = true;
+  trigger.setAttribute('aria-expanded', 'false');
 }
 
 function renderHeader() {
@@ -94,20 +133,26 @@ function renderHeader() {
   conn.textContent = state.connection === 'online' ? 'Live' : state.connection === 'reconnecting' ? 'Reconnecting' : 'Offline';
   $('connectionDot').className = 'status-dot ' + (state.connection === 'online' ? 'on' : 'off');
   const loggedIn = account.isLoggedIn();
+  $('accountMenu').classList.toggle('hidden', !loggedIn);
   $('btnHeaderLogin').classList.toggle('hidden', loggedIn);
   $('btnHeaderToken').classList.toggle('hidden', loggedIn);
   $('signupLink').classList.toggle('hidden', loggedIn);
-  $('btnHeaderLogout').classList.toggle('hidden', !loggedIn);
+  $('btnLogout').classList.toggle('hidden', !loggedIn);
   if (!loggedIn) {
-    pill.textContent = 'Guest';
-    pill.className = 'account-chip';
-    bal.textContent = '—';
+    closeAccountMenu();
     return;
   }
   const current = account.active();
   pill.textContent = current.demo ? 'Demo' : 'Real';
   pill.className = 'account-chip ' + (current.demo ? 'demo' : 'real');
+  $('accountIdLabel').textContent = current.id || '';
   bal.textContent = money(state.balance, state.currency);
+  $('accountMenuList').innerHTML = account.session.accounts.map((item) => (
+    '<button class="account-option' + (item.id === current.id ? ' active' : '') + '" type="button" data-account-id="' + escapeHtml(item.id) + '">' +
+      '<span>' + escapeHtml((item.demo ? 'Demo' : 'Real') + ' · ' + item.id) + '</span>' +
+      '<span>' + escapeHtml(item.currency || '') + '</span>' +
+    '</button>'
+  )).join('');
 }
 
 function driveFileId(value) {
@@ -157,7 +202,8 @@ function setRunTab(name) {
 
 function tickClock() {
   const now = new Date();
-  $('clockLabel').textContent = now.toISOString().slice(0, 19).replace('T', ' ') + ' GMT';
+  const stamp = now.toISOString().slice(0, 19).replace('T', ' ');
+  $('clockLabel').textContent = window.innerWidth < 560 ? stamp.slice(11) + ' GMT' : stamp + ' GMT';
 }
 
 function renderAccount() {
@@ -254,10 +300,12 @@ async function boot() {
 
   window.addEventListener('hashchange', () => showRoute(routeFromHash()));
   window.addEventListener('resize', () => {
-    if (routeFromHash() === 'builder') {
-      const narrow = window.innerWidth < 900;
-      setToolboxVisible(!narrow || document.body.classList.contains('toolbox-open'));
+    tickClock();
+    if (routeFromHash() === 'builder' || (routeFromHash() === 'run' && window.innerWidth >= 900)) {
+      const compact = window.innerWidth < 768;
+      setToolboxVisible(!compact || document.body.classList.contains('toolbox-open'));
       resizeBuilder();
+      scheduleFrame(compact);
     }
     if (routeFromHash() === 'charts') chart.resize();
   });
@@ -275,10 +323,60 @@ async function boot() {
     account.startOAuth().catch((err) => toast(err.message));
   });
   $('btnHeaderToken').addEventListener('click', () => { location.hash = '#account'; });
-  $('btnHeaderLogout').addEventListener('click', () => account.logout());
+  $('btnAccountMenu').addEventListener('click', (event) => {
+    event.stopPropagation();
+    const dropdown = $('accountDropdown');
+    const open = dropdown.hidden;
+    dropdown.hidden = !open;
+    $('btnAccountMenu').setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  $('accountMenuList').addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-account-id]');
+    if (!button) return;
+    try {
+      await account.switchAccount(button.getAttribute('data-account-id'));
+      closeAccountMenu();
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+  $('btnMenuAccount').addEventListener('click', () => {
+    closeAccountMenu();
+    location.hash = '#account';
+  });
+  $('btnHeaderLogout').addEventListener('click', () => {
+    closeAccountMenu();
+    account.logout();
+  });
+  document.addEventListener('click', (event) => {
+    if (!$('accountMenu').contains(event.target)) closeAccountMenu();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeAccountMenu();
+      document.querySelectorAll('.modal-backdrop.open').forEach((modal) => modal.classList.remove('open'));
+    }
+  });
+  document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+    backdrop.addEventListener('click', (event) => {
+      if (event.target === backdrop && backdrop.id !== 'promptModal') backdrop.classList.remove('open');
+    });
+  });
+  document.querySelectorAll('[data-help]').forEach((button) => {
+    button.addEventListener('click', () => setHelpTab(button.getAttribute('data-help')));
+  });
+  $('btnHelpJump').addEventListener('click', () => {
+    const main = document.querySelector('main');
+    const help = document.querySelector('.dash-help');
+    const top = help.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
+    main.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  });
   $('btnDrive').addEventListener('click', () => $('driveModal').classList.add('open'));
   $('driveCancel').addEventListener('click', () => $('driveModal').classList.remove('open'));
   $('driveLoad').addEventListener('click', async () => {
+    const button = $('driveLoad');
+    button.disabled = true;
+    button.textContent = 'Loading…';
     try {
       const text = await loadDriveXml($('driveUrl').value);
       await ensureBuilder();
@@ -290,6 +388,9 @@ async function boot() {
     } catch (err) {
       toast(err.message);
       log(err.message, 'err');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Load bot';
     }
   });
   $('btnRisk').addEventListener('click', () => $('riskModal').classList.add('open'));
@@ -298,7 +399,7 @@ async function boot() {
     button.addEventListener('click', () => setRunTab(button.getAttribute('data-run-tab')));
   });
   $('btnResetStats').addEventListener('click', () => {
-    if (engine.running) {
+    if (engine.active) {
       toast('Stop the bot before resetting the summary.');
       return;
     }
@@ -341,11 +442,27 @@ async function boot() {
     }
   });
   $('btnBlocks').addEventListener('click', () => {
+    const compact = window.innerWidth < 768;
+    const flyout = getWorkspace() && getWorkspace().getToolbox && getWorkspace().getToolbox()
+      ? getWorkspace().getToolbox().getFlyout()
+      : null;
+    if (compact && flyout && flyout.isVisible && flyout.isVisible()) {
+      flyout.hide();
+      document.body.classList.add('toolbox-open');
+      setToolboxVisible(true);
+      resizeBuilder();
+      syncFlyoutChrome();
+      return;
+    }
     const open = !document.body.classList.contains('toolbox-open');
     document.body.classList.toggle('toolbox-open', open);
     setToolboxVisible(open);
     resizeBuilder();
+    syncFlyoutChrome();
   });
+  $('btnZoomIn').addEventListener('click', () => zoomBy(0.1));
+  $('btnZoomOut').addEventListener('click', () => zoomBy(-0.1));
+  $('btnZoomFit').addEventListener('click', () => fitWorkspace());
   $('btnSaveXml').addEventListener('click', () => downloadXml((getState().botName || 'tradenova-bot') + '.xml'));
   $('btnResetBot').addEventListener('click', async () => {
     loadXml(await loadStrategyXml('starter'));
@@ -371,6 +488,9 @@ async function boot() {
   });
   $('btnLogout').addEventListener('click', () => account.logout());
   $('btnTokenLogin').addEventListener('click', async () => {
+    const button = $('btnTokenLogin');
+    button.disabled = true;
+    button.textContent = 'Connecting…';
     try {
       await account.loginWithToken($('tokenInput').value, false);
       $('tokenInput').value = '';
@@ -378,6 +498,9 @@ async function boot() {
     } catch (err) {
       toast(err.message);
       log(err.message, 'err');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Connect token';
     }
   });
   $('accountSwitch').addEventListener('change', async () => {

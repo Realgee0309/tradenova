@@ -228,13 +228,20 @@ export const account = {
     await this.refreshBalance();
   },
 
+  /* Deriv rejects a second balance stream on the same connection. The first one
+   * is still running in that case, so the rejection needs no handling. */
+  followBalance() {
+    deriv.tradeSend({ balance: 1, subscribe: 1 }).catch(() => {});
+  },
+
   async refreshBalance() {
     if (!this.isLoggedIn()) return null;
     const current = this.active();
     const token = current.token || this.session.token;
     try {
       await deriv.connectTrading(token, current.id, this.session.oauth);
-      const bal = await deriv.tradeSend({ balance: 1, subscribe: 1 });
+      const bal = await deriv.tradeSend({ balance: 1 });
+      this.followBalance();
       this.session.balance = bal.balance ? bal.balance.balance : this.session.balance;
       this.session.currency = (bal.balance && bal.balance.currency) || current.currency;
       this.save(this.session);
@@ -242,7 +249,8 @@ export const account = {
     } catch (err) {
       try {
         const legacy = await deriv.authorizeLegacy(token);
-        const bal = await deriv.tradeSession.send({ balance: 1, subscribe: 1 });
+        const bal = await deriv.tradeSession.send({ balance: 1 });
+        this.followBalance();
         this.session.balance = bal.balance ? bal.balance.balance : legacy.balance;
         this.session.currency = (bal.balance && bal.balance.currency) || legacy.currency || current.currency;
         this.save(this.session);

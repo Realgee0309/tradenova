@@ -133,7 +133,10 @@ class SocketSession {
 
   async resubscribe() {
     for (const item of this.subscriptions.values()) {
-      try { await this.send(item.payload); } catch (e) {}
+      try {
+        const response = await this.send(item.payload);
+        if (response.subscription) item.id = response.subscription.id;
+      } catch (e) {}
     }
   }
 
@@ -159,7 +162,14 @@ class SocketSession {
     const key = 'sub-' + this.reqId;
     this.subscriptions.set(key, { payload: Object.assign({}, payload, { subscribe: 1 }), id: null });
     const off = handler ? this.onMessage(handler) : function () {};
-    const response = await this.send(Object.assign({}, payload, { subscribe: 1 }));
+    let response;
+    try {
+      response = await this.send(Object.assign({}, payload, { subscribe: 1 }));
+    } catch (err) {
+      off();
+      this.subscriptions.delete(key);
+      throw err;
+    }
     if (response.subscription && response.subscription.id) {
       this.subscriptions.get(key).id = response.subscription.id;
     }
@@ -207,6 +217,7 @@ export const deriv = {
   publicSession: new SocketSession('public'),
   tradeSession: new SocketSession('trade'),
   symbolField: 'underlying_symbol',
+  tickFeeds: new Map(),
   tradeAccountId: '',
   tradeToken: '',
   tradeOauth: false,
@@ -232,9 +243,9 @@ export const deriv = {
     throw lastError || new Error('Could not reach Deriv market data');
   },
 
-  normalize(payload) {
+  normalize(payload, field) {
     const out = Object.assign({}, payload);
-    if (this.symbolField === 'underlying_symbol') {
+    if (field === 'underlying_symbol') {
       if (out.symbol && !out.underlying_symbol && (out.proposal || out.buy)) {
         out.underlying_symbol = out.symbol;
         delete out.symbol;
@@ -247,11 +258,11 @@ export const deriv = {
   },
 
   publicSend(payload) {
-    return this.connectPublic().then(() => this.publicSession.send(this.normalize(payload)));
+    return this.connectPublic().then(() => this.publicSession.send(this.normalize(payload, this.symbolField)));
   },
 
   publicSubscribe(payload, handler) {
-    return this.connectPublic().then(() => this.publicSession.subscribe(this.normalize(payload), handler));
+    return this.connectPublic().then(() => this.publicSession.subscribe(this.normalize(payload, this.symbolField), handler));
   },
 
   ticksHistory(symbol, count) {
@@ -263,8 +274,35 @@ export const deriv = {
     });
   },
 
-  subscribeTicks(symbol, handler) {
-    return this.publicSubscribe({ ticks: symbol }, handler);
+  /* Deriv allows one tick stream per symbol on a connection, so the chart and
+   * the running bot share it. The stream closes when the last user leaves. */
+  async subscribeTicks(symbol, handler) {
+    let feed = this.tickFeeds.get(symbol);
+    if (!feed) {
+      feed = { users: 0, stream: this.publicSubscribe({ ticks: symbol }, null) };
+      this.tickFeeds.set(symbol, feed);
+    }
+    feed.users += 1;
+    const off = handler ? this.onPublic(handler) : function () {};
+    try {
+      await feed.stream;
+    } catch (err) {
+      off();
+      if (this.tickFeeds.get(symbol) === feed) this.tickFeeds.delete(symbol);
+      throw err;
+    }
+    let active = true;
+    return {
+      unsubscribe: async () => {
+        if (!active) return;
+        active = false;
+        off();
+        feed.users -= 1;
+        if (feed.users > 0) return;
+        this.tickFeeds.delete(symbol);
+        await (await feed.stream).unsubscribe();
+      },
+    };
   },
 
   onPublic(fn) {
@@ -315,12 +353,18 @@ export const deriv = {
     await this.tradeSession.connect(url, () => this.getOtpUrl(token, accountId, oauth));
   },
 
+  /* A legacy token trades over the older API, which names the field differently
+   * from the market data connection. */
+  tradeField() {
+    return this.tradeSession.name === 'legacy' ? 'symbol' : 'underlying_symbol';
+  },
+
   tradeSend(payload) {
-    return this.tradeSession.send(this.normalize(payload));
+    return this.tradeSession.send(this.normalize(payload, this.tradeField()));
   },
 
   tradeSubscribe(payload, handler) {
-    return this.tradeSession.subscribe(this.normalize(payload), handler);
+    return this.tradeSession.subscribe(this.normalize(payload, this.tradeField()), handler);
   },
 
   async authorizeLegacy(token) {
@@ -329,6 +373,7 @@ export const deriv = {
       await session.connect(CONFIG.LEGACY_WS_URL + '?app_id=' + encodeURIComponent(CONFIG.APP_ID));
       const auth = await session.send({ authorize: token });
       this.tradeSession.close();
+      session.listeners = this.tradeSession.listeners;
       this.tradeSession = session;
       return auth.authorize;
     } catch (err) {

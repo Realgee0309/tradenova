@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TradeNova">
-  <rect width="64" height="64" rx="16" fill="#0B1C27"/>
-  <path d="M32 8l3.2 9.4L45 20.6l-9.8 3.2L32 33.2l-3.2-9.4L19 20.6l9.8-3.2L32 8z" fill="#F2C14E"/>
-  <path d="M12 46c6-1 9-8 14-8s7 6 12 6 8-10 14-16" fill="none" stroke="#3EE0B0" stroke-width="3.2" stroke-linecap="round"/>
-  <circle cx="52" cy="28" r="2.6" fill="#3EE0B0"/>
+  <rect width="64" height="64" rx="14" fill="#0f3d3e"/>
+  <path d="M11 18h21v6.2H25.6V46h-7.2V24.2H11V18z" fill="#ffffff"/>
+  <path d="M35.2 18H42v16.8L50.4 18H57v28h-6.8V29.4L41.8 46h-6.6V18z" fill="#ffffff"/>
+  <rect x="50.6" y="18" width="3.2" height="28" fill="#2f6fed"/>
 </svg>

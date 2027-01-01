@@ -1,4 +1,4 @@
-const CACHE = 'tradenova-v9';
+const CACHE = 'tradenova-v26';
 const SHELL = [
   './',
   './index.html',

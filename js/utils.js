@@ -50,7 +50,14 @@ export function friendlyError(error) {
   return message;
 }
 
-export function lastDigit(quote) {
-  const digits = String(quote ?? '').replace('.', '');
-  return digits ? digits.slice(-1) : '—';
+/* Deriv sends quotes as numbers, so 316.30 arrives as 316.3. The pip size
+ * restores the trailing zeros that digit contracts settle on. */
+export function formatQuote(quote, pip) {
+  if (quote == null || quote === '' || Number.isNaN(Number(quote))) return '—';
+  return Number.isInteger(pip) ? Number(quote).toFixed(pip) : String(quote);
+}
+
+export function lastDigit(quote, pip) {
+  const text = formatQuote(quote, pip);
+  return text === '—' ? text : text.slice(-1);
 }

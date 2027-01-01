@@ -52,7 +52,7 @@
   define('trade_definition', function () {
     this.appendStatementInput('TRADE_OPTIONS').appendField('1. Trade parameters');
     this.appendStatementInput('SUBMARKET').appendField('Trade options');
-    this.setColour(230);
+    this.setColour('#1a5270');
     this.setDeletable(false);
     this.setMovable(true);
   });
@@ -65,7 +65,7 @@
       .appendField(new Blockly.FieldDropdown(SYMBOLS), 'SYMBOL_LIST');
     this.setPreviousStatement(true);
     this.setNextStatement(true);
-    this.setColour(230);
+    this.setColour('#1a5270');
   });
 
   define('trade_definition_tradetype', function () {
@@ -75,7 +75,7 @@
       .appendField(new Blockly.FieldDropdown(TRADE_TYPES), 'TRADETYPE_LIST');
     this.setPreviousStatement(true);
     this.setNextStatement(true);
-    this.setColour(230);
+    this.setColour('#1a5270');
   });
 
   define('trade_definition_contracttype', function () {
@@ -84,7 +84,7 @@
       .appendField(new Blockly.FieldDropdown(CONTRACT_SIDES), 'TYPE_LIST');
     this.setPreviousStatement(true);
     this.setNextStatement(true);
-    this.setColour(230);
+    this.setColour('#1a5270');
   });
 
   define('trade_definition_candleinterval', function () {
@@ -93,7 +93,7 @@
       .appendField(new Blockly.FieldDropdown([['Default', '60'], ['1 minute', '60'], ['2 minutes', '120'], ['5 minutes', '300']]), 'CANDLEINTERVAL_LIST');
     this.setPreviousStatement(true);
     this.setNextStatement(true);
-    this.setColour(230);
+    this.setColour('#1a5270');
   });
 
   define('trade_definition_restartbuysell', function () {
@@ -102,7 +102,7 @@
       .appendField(new Blockly.FieldDropdown([['Yes', 'TRUE'], ['No', 'FALSE']]), 'TIME_MACHINE_ENABLED');
     this.setPreviousStatement(true);
     this.setNextStatement(true);
-    this.setColour(230);
+    this.setColour('#1a5270');
   });
 
   define('trade_definition_restartonerror', function () {
@@ -111,7 +111,7 @@
       .appendField(new Blockly.FieldDropdown([['Yes', 'TRUE'], ['No', 'FALSE']]), 'RESTARTONERROR');
     this.setPreviousStatement(true);
     this.setNextStatement(true);
-    this.setColour(230);
+    this.setColour('#1a5270');
   });
 
   Blockly.Blocks.trade_definition_tradeoptions = {
@@ -124,7 +124,7 @@
       this.appendValueInput('AMOUNT').setCheck('Number').appendField('Stake');
       this.setPreviousStatement(true);
       this.setNextStatement(true);
-      this.setColour(230);
+      this.setColour('#1a5270');
       this.barrier_ = false;
       this.prediction_ = false;
     },
@@ -148,8 +148,9 @@
   };
 
   define('before_purchase', function () {
-    this.appendStatementInput('BEFOREPURCHASE_STACK').appendField('2. Purchase conditions');
-    this.setColour(120);
+    this.appendDummyInput().appendField('2. Purchase conditions');
+    this.appendStatementInput('BEFOREPURCHASE_STACK');
+    this.setColour('#1e7a46');
     this.setDeletable(false);
   });
 
@@ -158,12 +159,13 @@
       .appendField('Purchase')
       .appendField(new Blockly.FieldDropdown(PURCHASE), 'PURCHASE_LIST');
     this.setPreviousStatement(true);
-    this.setColour(120);
+    this.setColour('#1e7a46');
   });
 
   define('during_purchase', function () {
-    this.appendStatementInput('DURINGPURCHASE_STACK').appendField('3. Sell conditions');
-    this.setColour(20);
+    this.appendDummyInput().appendField('3. Sell conditions');
+    this.appendStatementInput('DURINGPURCHASE_STACK');
+    this.setColour('#8d5a2b');
     this.setDeletable(false);
   });
 
@@ -171,31 +173,32 @@
     this.appendDummyInput().appendField('Sell at market');
     this.setPreviousStatement(true);
     this.setNextStatement(true);
-    this.setColour(20);
+    this.setColour('#8d5a2b');
   });
 
   define('sell_price', function () {
     this.appendDummyInput().appendField('Sell price');
     this.setOutput(true, 'Number');
-    this.setColour(20);
+    this.setColour('#8d5a2b');
   });
 
   define('check_sell', function () {
     this.appendDummyInput().appendField('Sell is available');
     this.setOutput(true, 'Boolean');
-    this.setColour(20);
+    this.setColour('#8d5a2b');
   });
 
   define('after_purchase', function () {
-    this.appendStatementInput('AFTERPURCHASE_STACK').appendField('4. Restart trading conditions');
-    this.setColour(0);
+    this.appendDummyInput().appendField('4. Restart trading conditions');
+    this.appendStatementInput('AFTERPURCHASE_STACK');
+    this.setColour('#a33b3b');
     this.setDeletable(false);
   });
 
   define('trade_again', function () {
     this.appendDummyInput().appendField('Trade again');
     this.setPreviousStatement(true);
-    this.setColour(0);
+    this.setColour('#a33b3b');
   });
 
   define('contract_check_result', function () {
@@ -203,7 +206,7 @@
       .appendField('Result is')
       .appendField(new Blockly.FieldDropdown([['Win', 'win'], ['Loss', 'loss']]), 'CHECK_RESULT');
     this.setOutput(true, 'Boolean');
-    this.setColour(0);
+    this.setColour('#a33b3b');
   });
 
   define('read_details', function () {
@@ -218,13 +221,13 @@
         ['Exit spot', '6'],
       ]), 'DETAIL_INDEX');
     this.setOutput(true, null);
-    this.setColour(0);
+    this.setColour('#a33b3b');
   });
 
   define('total_profit', function () {
     this.appendDummyInput().appendField('Total profit');
     this.setOutput(true, 'Number');
-    this.setColour(0);
+    this.setColour('#a33b3b');
   });
 
   define('notify', function () {
@@ -233,14 +236,14 @@
       .appendField(new Blockly.FieldDropdown([['silent', 'silent'], ['announcement', 'announcement']]), 'NOTIFICATION_SOUND');
     this.setPreviousStatement(true);
     this.setNextStatement(true);
-    this.setColour(160);
+    this.setColour('#2f6b5a');
   });
 
   define('text_prompt_ext', function () {
     this.appendValueInput('TEXT').appendField('Prompt for')
       .appendField(new Blockly.FieldDropdown([['number', 'NUMBER'], ['text', 'TEXT']]), 'TYPE');
     this.setOutput(true, null);
-    this.setColour(160);
+    this.setColour('#2f6b5a');
   });
 
   /* Deriv Bot text_join writes the joined text into a variable. */
@@ -248,11 +251,11 @@
     init: function () {
       this.appendDummyInput()
         .appendField('Join text into')
-        .appendField(new Blockly.FieldVariable('item'), 'VARIABLE');
+        .appendField(new Blockly.FieldVariable('joinedText'), 'VARIABLE');
       this.appendStatementInput('STACK');
       this.setPreviousStatement(true);
       this.setNextStatement(true);
-      this.setColour(160);
+      this.setColour('#2f6b5a');
       this.itemCount_ = 0;
     },
     mutationToDom: function () {
@@ -269,43 +272,60 @@
     this.appendValueInput('TEXT').appendField('text');
     this.setPreviousStatement(true);
     this.setNextStatement(true);
-    this.setColour(160);
+    this.setColour('#2f6b5a');
   });
 
   define('tick_quote', function () {
     this.appendDummyInput().appendField('Last tick quote');
     this.setOutput(true, 'Number');
-    this.setColour(60);
+    this.setColour('#1f6f8b');
   });
 
   define('last_digit', function () {
     this.appendDummyInput().appendField('Last digit');
     this.setOutput(true, 'Number');
-    this.setColour(60);
+    this.setColour('#1f6f8b');
   });
 
-export const TOOLBOX = {
+const numberShadow = (value) => ({
+    shadow: { type: 'math_number', fields: { NUM: value } },
+  });
+  const textShadow = (value) => ({
+    shadow: { type: 'text', fields: { TEXT: value } },
+  });
+  const boolShadow = (value) => ({
+    shadow: { type: 'logic_boolean', fields: { BOOL: value } },
+  });
+
+  export const TOOLBOX = {
     kind: 'categoryToolbox',
     contents: [
       {
-        kind: 'category', name: 'Trade parameters', colour: '230',
+        kind: 'category', name: 'Trade parameters', colour: '#1a5270',
         contents: [
           { kind: 'block', type: 'trade_definition' },
           { kind: 'block', type: 'trade_definition_market' },
           { kind: 'block', type: 'trade_definition_tradetype' },
           { kind: 'block', type: 'trade_definition_contracttype' },
-          { kind: 'block', type: 'trade_definition_tradeoptions' },
+          {
+            kind: 'block',
+            type: 'trade_definition_tradeoptions',
+            inputs: {
+              DURATION: numberShadow(5),
+              AMOUNT: numberShadow(1),
+            },
+          },
         ],
       },
       {
-        kind: 'category', name: 'Purchase conditions', colour: '120',
+        kind: 'category', name: 'Purchase conditions', colour: '#1e7a46',
         contents: [
           { kind: 'block', type: 'before_purchase' },
           { kind: 'block', type: 'purchase' },
         ],
       },
       {
-        kind: 'category', name: 'Sell conditions', colour: '20',
+        kind: 'category', name: 'Sell conditions', colour: '#8d5a2b',
         contents: [
           { kind: 'block', type: 'during_purchase' },
           { kind: 'block', type: 'sell_at_market' },
@@ -314,7 +334,7 @@ export const TOOLBOX = {
         ],
       },
       {
-        kind: 'category', name: 'Restart trading', colour: '0',
+        kind: 'category', name: 'Restart trading', colour: '#a33b3b',
         contents: [
           { kind: 'block', type: 'after_purchase' },
           { kind: 'block', type: 'trade_again' },
@@ -324,50 +344,155 @@ export const TOOLBOX = {
         ],
       },
       {
-        kind: 'category', name: 'Analysis', colour: '60',
+        kind: 'category', name: 'Analysis', colour: '#1f6f8b',
         contents: [
           { kind: 'block', type: 'tick_quote' },
           { kind: 'block', type: 'last_digit' },
         ],
       },
       {
-        kind: 'category', name: 'Logic', colour: '210',
+        kind: 'category', name: 'Logic', colour: '#3e5166',
         contents: [
-          { kind: 'block', type: 'controls_if' },
-          { kind: 'block', type: 'logic_compare' },
-          { kind: 'block', type: 'logic_operation' },
-          { kind: 'block', type: 'logic_negate' },
+          {
+            kind: 'block',
+            type: 'controls_if',
+            inputs: { IF0: boolShadow('TRUE') },
+          },
+          {
+            kind: 'block',
+            type: 'logic_compare',
+            inputs: { A: numberShadow(0), B: numberShadow(0) },
+          },
+          {
+            kind: 'block',
+            type: 'logic_operation',
+            inputs: { A: boolShadow('TRUE'), B: boolShadow('TRUE') },
+          },
+          {
+            kind: 'block',
+            type: 'logic_negate',
+            inputs: { BOOL: boolShadow('TRUE') },
+          },
           { kind: 'block', type: 'logic_boolean' },
           { kind: 'block', type: 'logic_null' },
         ],
       },
       {
-        kind: 'category', name: 'Math', colour: '230',
+        kind: 'category', name: 'Math', colour: '#2f5d7c',
         contents: [
-          { kind: 'block', type: 'math_number' },
-          { kind: 'block', type: 'math_arithmetic' },
-          { kind: 'block', type: 'math_single' },
-          { kind: 'block', type: 'math_round' },
-          { kind: 'block', type: 'math_change' },
+          { kind: 'block', type: 'math_number', fields: { NUM: 0 } },
+          {
+            kind: 'block',
+            type: 'math_arithmetic',
+            inputs: { A: numberShadow(1), B: numberShadow(1) },
+          },
+          {
+            kind: 'block',
+            type: 'math_single',
+            inputs: { NUM: numberShadow(9) },
+          },
+          {
+            kind: 'block',
+            type: 'math_round',
+            inputs: { NUM: numberShadow(3.1) },
+          },
+          {
+            kind: 'block',
+            type: 'math_change',
+            fields: { VAR: { name: 'stake' } },
+            inputs: { DELTA: numberShadow(1) },
+          },
         ],
       },
       {
-        kind: 'category', name: 'Text', colour: '160',
+        kind: 'category', name: 'Text', colour: '#2f6b5a',
         contents: [
           { kind: 'block', type: 'text' },
           { kind: 'block', type: 'text_join' },
-          { kind: 'block', type: 'text_statement' },
-          { kind: 'block', type: 'text_print' },
-          { kind: 'block', type: 'notify' },
-          { kind: 'block', type: 'text_prompt_ext' },
+          {
+            kind: 'block',
+            type: 'text_statement',
+            inputs: { TEXT: textShadow('') },
+          },
+          {
+            kind: 'block',
+            type: 'text_print',
+            inputs: { TEXT: textShadow('abc') },
+          },
+          {
+            kind: 'block',
+            type: 'notify',
+            inputs: { MESSAGE: textShadow('') },
+          },
+          {
+            kind: 'block',
+            type: 'text_prompt_ext',
+            inputs: { TEXT: textShadow('') },
+          },
         ],
       },
-      { kind: 'category', name: 'Variables', colour: '330', custom: 'VARIABLE' },
-      { kind: 'category', name: 'Functions', colour: '290', custom: 'PROCEDURE' },
+      { kind: 'category', name: 'Variables', colour: '#5a4d6e', custom: 'VARIABLE' },
+      { kind: 'category', name: 'Functions', colour: '#4b5563', custom: 'PROCEDURE' },
     ],
   };
 
 export { SYMBOLS };
+
+function labelFor(options, value) {
+  const match = options.find((item) => item[1] === value);
+  return match ? match[0] : value;
+}
+
+export function symbolLabel(symbol) {
+  return labelFor(SYMBOLS, symbol);
+}
+
+export function contractLabel(type) {
+  return labelFor(PURCHASE, type);
+}
+
+const STANDARD_COLOURS = {
+  controls_if: '#3e5166',
+  logic_compare: '#3e5166',
+  logic_operation: '#3e5166',
+  logic_negate: '#3e5166',
+  logic_boolean: '#3e5166',
+  logic_null: '#3e5166',
+  logic_ternary: '#3e5166',
+  math_number: '#2f5d7c',
+  math_arithmetic: '#2f5d7c',
+  math_single: '#2f5d7c',
+  math_round: '#2f5d7c',
+  math_change: '#2f5d7c',
+  math_modulo: '#2f5d7c',
+  math_constrain: '#2f5d7c',
+  text: '#2f6b5a',
+  text_join: '#2f6b5a',
+  text_print: '#2f6b5a',
+  variables_get: '#5a4d6e',
+  variables_set: '#5a4d6e',
+  procedures_defnoreturn: '#4b5563',
+  procedures_defreturn: '#4b5563',
+  procedures_callnoreturn: '#4b5563',
+  procedures_callreturn: '#4b5563',
+  procedures_ifreturn: '#4b5563',
+};
+
+function paintStandardBlocks() {
+  if (!window.Blockly || !Blockly.Blocks) return;
+  Object.keys(STANDARD_COLOURS).forEach((type) => {
+    const block = Blockly.Blocks[type];
+    if (!block || block._tnPainted) return;
+    const init = block.init;
+    if (typeof init !== 'function') return;
+    block.init = function () {
+      init.call(this);
+      this.setColour(STANDARD_COLOURS[type]);
+    };
+    block._tnPainted = true;
+  });
+}
+
 export function registerBlocks() {
-  /* Block definitions are registered when this module loads. */
+  paintStandardBlocks();
 }

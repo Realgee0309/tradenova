@@ -47,15 +47,15 @@
       </block>
     </statement>
   </block>
-  <block type="before_purchase" x="20" y="760">
+  <block type="before_purchase" x="20" y="560">
     <statement name="BEFOREPURCHASE_STACK">
       <block type="purchase">
         <field name="PURCHASE_LIST">CALL</field>
       </block>
     </statement>
   </block>
-  <block type="during_purchase" x="20" y="980"></block>
-  <block type="after_purchase" x="560" y="760">
+  <block type="during_purchase" x="20" y="692"></block>
+  <block type="after_purchase" x="400" y="560">
     <statement name="AFTERPURCHASE_STACK">
       <block type="trade_again"></block>
     </statement>
