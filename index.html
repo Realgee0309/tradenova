@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07141c">
+  <meta name="description" content="TradeNova is a no-code bot builder for Deriv synthetic indices. Build, chart, and run strategies on a demo or real account.">
+  <meta property="og:title" content="TradeNova">
+  <meta property="og:image" content="/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>TradeNova — Automated trading bots for Deriv</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/blockly@11.2.2/blockly.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="#dashboard" data-nav="dashboard">
+      <img src="assets/logo.svg" alt="">
+      <div>
+        <strong>TradeNova</strong>
+        <span>No-code Deriv bots</span>
+      </div>
+    </a>
+    <nav class="desktop-nav" aria-label="Primary">
+      <button data-nav="dashboard">Dashboard</button>
+      <button data-nav="builder">Bot Builder</button>
+      <button data-nav="charts">Charts</button>
+      <button data-nav="run">Run</button>
+      <button data-nav="account">Account</button>
+    </nav>
+    <div class="header-account">
+      <span class="pill" id="connectionPill">Offline</span>
+      <span class="pill demo" id="accountPill">Guest</span>
+      <span class="balance" id="headerBalance">—</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="view active" id="view-dashboard">
+      <div class="hero">
+        <p class="kicker">Welcome to TradeNova</p>
+        <h1>Load or build your bot</h1>
+        <p>Import a bot XML file from your computer, start from a blank canvas, or load a ready money-management strategy. TradeNova talks to Deriv through the official API and keeps your session token in this browser only.</p>
+      </div>
+
+      <div class="grid three">
+        <button class="action-card" id="btnImport">
+          <h3>My computer</h3>
+          <p>Import a Blockly XML bot from your device. Deriv Bot style files that use the standard trade, purchase, and restart blocks can be opened here.</p>
+        </button>
+        <button class="action-card" id="btnScratch">
+          <h3>Build from scratch</h3>
+          <p>Open the visual builder with trade parameters, purchase rules, optional sell rules, and trade-again logic already in place.</p>
+        </button>
+        <button class="action-card" id="btnQuick">
+          <h3>Quick strategy</h3>
+          <p>Start from Martingale, D'Alembert, or Oscar's Grind, then set the market, contract, and opening stake before you run.</p>
+        </button>
+      </div>
+      <input class="hidden" type="file" id="xmlFile" accept=".xml,text/xml,application/xml">
+
+      <div class="row community" id="communityLinks" hidden></div>
+      <p class="note signup-line"><a id="signupLink" href="https://home.deriv.com/dashboard/signup" target="_blank" rel="noopener">Create Deriv account</a></p>
+
+      <h2 class="section-title">Guide</h2>
+      <div class="card" style="padding:16px">
+        <p class="note">TradeNova is your automated trading workspace. Connect a Deriv account, load a strategy, watch the live tick chart, then run the bot from the Run panel. Start on a demo account until the rules behave the way you expect.</p>
+        <ol class="note">
+          <li>Open Account and log in with Deriv, or paste a trade-scoped API token for this browser session.</li>
+          <li>Load a quick strategy or build one in Bot Builder.</li>
+          <li>Check the live chart for the market your bot will trade.</li>
+          <li>Press Run. Watch transactions, profit and loss, and the journal. Press Stop at any time.</li>
+        </ol>
+      </div>
+
+      <h2 class="section-title">FAQ</h2>
+      <div class="faq">
+        <details>
+          <summary>What is TradeNova?</summary>
+          <p>TradeNova is an independent no-code bot builder. You assemble trade rules with visual blocks, then the app buys and monitors contracts on your Deriv account.</p>
+        </details>
+        <details>
+          <summary>Where do I find the blocks I need?</summary>
+          <p>Open Bot Builder. The toolbox on the left holds trade parameters, purchase and sell actions, contract results, logic, maths, and variables. On a phone, tap a category to open its blocks.</p>
+        </details>
+        <details>
+          <summary>Can I use a Deriv Bot XML file?</summary>
+          <p>Yes, when the file uses the usual Blockly trade definition, purchase, and restart blocks. After import, review the market and stake before you run.</p>
+        </details>
+        <details>
+          <summary>Why do I need my own Deriv app id?</summary>
+          <p>The public test id 1089 can stream market prices. Logging in and placing trades requires an app id registered to this site. Put that id in <code>js/config.js</code>.</p>
+        </details>
+        <details>
+          <summary>Does a strategy guarantee profit?</summary>
+          <p>No. Martingale and similar systems can grow the stake quickly after losses. Every contract can lose the full stake.</p>
+        </details>
+      </div>
+
+      <div class="disclaimer">
+        Trading involves a real risk of loss. Synthetic indices and other Deriv contracts can expire worthless, and you can lose the entire stake. Past results do not predict future results. Use a demo account while you test, and never trade money you cannot afford to lose. TradeNova is not affiliated with Deriv.
+      </div>
+    </section>
+
+    <section class="view" id="view-builder">
+      <div class="toolbar" style="margin-bottom:12px">
+        <button class="btn secondary" id="btnSaveXml">Save XML</button>
+        <button class="btn secondary" id="btnLoadXml">Load XML</button>
+        <button class="btn secondary" id="btnResetBot">Reset bot</button>
+        <button class="btn" id="btnGoRun">Open Run panel</button>
+      </div>
+      <div class="builder-shell">
+        <div id="blocklyDiv" aria-label="Bot builder workspace"></div>
+        <aside class="panel" style="padding:14px">
+          <h3 style="margin-top:0">Builder notes</h3>
+          <p class="builder-help">1. Trade parameters set the market, contract, stake, and duration.</p>
+          <p class="builder-help">2. Purchase conditions run on each tick until a Purchase block buys.</p>
+          <p class="builder-help">3. Sell conditions are optional and run while a contract is open.</p>
+          <p class="builder-help">4. Restart conditions decide whether to Trade again. Without Trade again, the bot stops after one contract.</p>
+          <p class="builder-help" id="loadedBotName">Current bot: starter</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-charts">
+      <div class="card chart-wrap">
+        <div class="chart-meta">
+          <div>
+            <label class="note" for="chartSymbol">Synthetic index</label>
+            <select class="symbol-select" id="chartSymbol"></select>
+          </div>
+          <div class="row">
+            <div>
+              <div class="note">Last quote</div>
+              <div class="price-now" id="chartPrice">—</div>
+            </div>
+            <div>
+              <div class="note">Last digit</div>
+              <div class="digit" id="chartDigit">—</div>
+            </div>
+          </div>
+        </div>
+        <div id="chart"></div>
+        <p class="note" id="chartStatus">Connecting to Deriv market data…</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-run">
+      <div class="toolbar" style="margin-bottom:12px">
+        <button class="btn" id="btnRun">Run bot</button>
+        <button class="btn danger" id="btnStop" disabled>Stop</button>
+        <span class="note"><span class="status-dot" id="runDot"></span> <span id="runState">Idle</span></span>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Total profit</span><strong id="statProfit">0.00</strong></div>
+        <div class="stat"><span>Wins</span><strong id="statWins">0</strong></div>
+        <div class="stat"><span>Losses</span><strong id="statLosses">0</strong></div>
+        <div class="stat"><span>Contracts</span><strong id="statTrades">0</strong></div>
+      </div>
+      <h2 class="section-title">Transactions</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Time</th><th>Contract</th><th>Stake</th><th>Result</th><th>Profit</th></tr>
+          </thead>
+          <tbody id="txBody">
+            <tr><td colspan="5">No contracts yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h2 class="section-title">Journal</h2>
+      <div class="journal" id="journal"></div>
+      <div class="disclaimer">Running a bot places real orders on the selected Deriv account. Demo accounts use virtual funds. Real accounts use real money.</div>
+    </section>
+
+    <section class="view" id="view-account">
+      <div class="card account-card">
+        <h2 style="margin-top:0">Account</h2>
+        <p class="note">Log in with Deriv, or paste a personal access token. TradeNova stores the session token only in this browser's local storage. It is never sent anywhere except Deriv's official API.</p>
+        <div class="row" style="margin:12px 0">
+          <button class="btn" id="btnOauth">Log in with Deriv</button>
+          <button class="btn secondary" id="btnLogout">Log out</button>
+        </div>
+        <div class="token-guide">
+          <h3>Connect with a token</h3>
+          <ol class="note">
+            <li>Open the <a id="tokenPageLink" href="https://developers.deriv.com/dashboard/tokens/" target="_blank" rel="noopener">Deriv token page</a> and create a token with Trade access. The older <a id="classicTokenLink" href="https://app.deriv.com/account/api-token" target="_blank" rel="noopener">API token page</a> also works if your account still shows it.</li>
+            <li>Paste the token below. A personal access token starts with <code>pat_</code>.</li>
+            <li>If Deriv asks for an app id, put the app id that created the token in <code>js/config.js</code>.</li>
+          </ol>
+        </div>
+        <div class="field">
+          <label for="tokenInput">API token (Trade scope)</label>
+          <input id="tokenInput" type="password" autocomplete="off" placeholder="Paste a Deriv token for this browser session">
+        </div>
+        <button class="btn secondary" id="btnTokenLogin">Connect token</button>
+        <hr style="border-color:var(--line); margin:16px 0">
+        <div class="field">
+          <label for="accountSwitch">Demo or real account</label>
+          <select id="accountSwitch"></select>
+        </div>
+        <p class="note" id="accountDetails">Not logged in. Market data still works without an account.</p>
+        <p class="note">App id in use: <strong id="appIdLabel">1089</strong>. Replace <code>APP_ID</code> in <code>js/config.js</code> with your registered Deriv app id, and save this site's URL as the OAuth redirect.</p>
+        <p class="note"><a id="signupLinkAccount" href="https://home.deriv.com/dashboard/signup" target="_blank" rel="noopener">Create Deriv account</a></p>
+      </div>
+      <div class="disclaimer">Never share a token that has Payments or Admin access. TradeNova only needs Read and Trade.</div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Mobile">
+    <button data-nav="dashboard" class="active"><span class="ico">⌂</span>Home</button>
+    <button data-nav="builder"><span class="ico">▦</span>Builder</button>
+    <button data-nav="charts"><span class="ico">▴</span>Charts</button>
+    <button data-nav="run"><span class="ico">▶</span>Run</button>
+    <button data-nav="account"><span class="ico">☺</span>Account</button>
+  </nav>
+
+  <div class="modal-backdrop" id="quickModal">
+    <div class="modal">
+      <h2>Quick strategy</h2>
+      <div class="field">
+        <label for="qsStrategy">Strategy</label>
+        <select id="qsStrategy"></select>
+      </div>
+      <div class="field">
+        <label for="qsSymbol">Market</label>
+        <select id="qsSymbol"></select>
+      </div>
+      <div class="field">
+        <label for="qsContract">Contract</label>
+        <select id="qsContract">
+          <option value="CALL">Rise</option>
+          <option value="PUT">Fall</option>
+          <option value="DIGITEVEN">Even</option>
+          <option value="DIGITODD">Odd</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="qsStake">Initial stake</label>
+        <input id="qsStake" type="number" min="0.35" step="0.01" value="1">
+      </div>
+      <div class="row">
+        <button class="btn" id="qsLoad">Load strategy</button>
+        <button class="btn secondary" id="qsCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="promptModal">
+    <div class="modal">
+      <h2 id="promptTitle">Enter a value</h2>
+      <div class="field">
+        <label for="promptInput" id="promptLabel">Value</label>
+        <input id="promptInput">
+      </div>
+      <button class="btn wide" id="promptOk">Continue</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
