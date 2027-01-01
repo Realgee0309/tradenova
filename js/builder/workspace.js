@@ -22,15 +22,15 @@ export function mountBuilder(container) {
   const theme = Blockly.Theme.defineTheme('tradenova', {
     base: Blockly.Themes.Classic,
     componentStyles: {
-      workspaceBackgroundColour: '#0d1b24',
-      toolboxBackgroundColour: '#0d1b24',
-      toolboxForegroundColour: '#e7f3f6',
-      flyoutBackgroundColour: '#102430',
-      flyoutForegroundColour: '#e7f3f6',
-      flyoutOpacity: 0.96,
-      scrollbarColour: '#3ee0b0',
-      insertionMarkerColour: '#f2c14e',
-      cursorColour: '#3ee0b0',
+      workspaceBackgroundColour: '#f7f8f8',
+      toolboxBackgroundColour: '#ffffff',
+      toolboxForegroundColour: '#1f2933',
+      flyoutBackgroundColour: '#f7f8f8',
+      flyoutForegroundColour: '#1f2933',
+      flyoutOpacity: 1,
+      scrollbarColour: '#9aa3ab',
+      insertionMarkerColour: '#1f6f8b',
+      cursorColour: '#1f6f8b',
     },
   });
   workspace = Blockly.inject(container, {
@@ -41,7 +41,7 @@ export function mountBuilder(container) {
     theme: theme,
     media: 'https://cdn.jsdelivr.net/npm/blockly@11.2.2/media/',
     zoom: { controls: true, wheel: false, startScale: 0.75 },
-    grid: { spacing: 20, length: 3, colour: '#163140', snap: true },
+    grid: { spacing: 20, length: 3, colour: '#d5dbe0', snap: true },
   });
   workspace.addChangeListener(() => {
     if (workspace.isDragging && workspace.isDragging()) return;
@@ -58,6 +58,36 @@ export function mountBuilder(container) {
 
 export function resizeBuilder() {
   if (workspace && window.Blockly) window.Blockly.svgResize(workspace);
+}
+
+export function setToolboxVisible(visible) {
+  if (!workspace) return;
+  const toolbox = workspace.getToolbox && workspace.getToolbox();
+  if (toolbox && typeof toolbox.setVisible === 'function') toolbox.setVisible(!!visible);
+  const flyout = workspace.getFlyout && workspace.getFlyout();
+  if (!visible && flyout && typeof flyout.hide === 'function') flyout.hide();
+  resizeBuilder();
+}
+
+export function frameRoot(narrow) {
+  if (!workspace) return;
+  const root = workspace.getBlocksByType('trade_definition', false)[0];
+  if (!root) return;
+  if (!narrow) {
+    workspace.setScale(0.78);
+    workspace.centerOnBlock(root.id);
+    return;
+  }
+  const size = root.getHeightWidth();
+  const viewWidth = workspace.getMetrics().viewWidth || 320;
+  const scale = Math.max(0.5, Math.min(0.72, (viewWidth - 28) / Math.max(size.width, 1)));
+  workspace.setScale(scale);
+  const xy = root.getRelativeToSurfaceXY();
+  if (typeof workspace.scroll === 'function') {
+    workspace.scroll(12 - xy.x * scale, 12 - xy.y * scale);
+  } else {
+    workspace.centerOnBlock(root.id);
+  }
 }
 
 export function loadXml(xmlText) {

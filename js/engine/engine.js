@@ -152,6 +152,9 @@ export const engine = {
 
   record(contract, options, contractType) {
     const profit = Number(contract && contract.profit || 0);
+    const stake = Number(options.amount);
+    const quotedPayout = Number(contract && (contract.payout || contract.sell_price || contract.bid_price));
+    const payout = Number.isFinite(quotedPayout) && quotedPayout > 0 ? quotedPayout : Math.max(0, stake + profit);
     this.totalProfit += profit;
     if (profit > 0) this.wins += 1;
     else this.losses += 1;
@@ -159,7 +162,8 @@ export const engine = {
       time: new Date().toLocaleTimeString(),
       contract: contractType,
       symbol: options.symbol,
-      stake: Number(options.amount),
+      stake: stake,
+      payout: payout,
       result: profit > 0 ? 'Win' : 'Loss',
       profit: profit,
     });

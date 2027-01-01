@@ -11,7 +11,9 @@ import {
   loadXml,
   mountBuilder,
   resizeBuilder,
+  frameRoot,
   savedXml,
+  setToolboxVisible,
 } from './builder/workspace.js';
 import { loadStrategyXml, QUICK_STRATEGIES } from './strategies/loader.js';
 import { renderRun } from './run/panel.js';
@@ -38,24 +40,36 @@ function routeFromHash() {
   return ROUTES.includes(hash) ? hash : 'dashboard';
 }
 
+function setBotName(name) {
+  const label = name || 'starter';
+  setState({ botName: label });
+  localStorage.setItem('tradenova.botName', label);
+  $('loadedBotName').textContent = 'Current bot: ' + label;
+}
+
 function showRoute(route) {
   setState({ route });
+  const desktop = window.innerWidth >= 900;
+  const builderVisible = route === 'builder' || (route === 'run' && desktop);
+  document.body.className = 'route-' + route + (route === 'builder' || route === 'charts' || route === 'run' ? ' show-run' : '') + (document.body.classList.contains('toolbox-open') ? ' toolbox-open' : '');
   ROUTES.forEach((name) => {
     const view = $('view-' + name);
-    if (view) view.classList.toggle('active', name === route);
+    if (!view) return;
+    const active = name === route || (builderVisible && name === 'builder' && route === 'run');
+    view.classList.toggle('active', active);
   });
   document.querySelectorAll('[data-nav]').forEach((el) => {
     el.classList.toggle('active', el.getAttribute('data-nav') === route);
   });
-  if (route === 'builder') {
+  const activeTab = document.querySelector('.tabs [data-nav="' + route + '"]');
+  if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  if (builderVisible) {
     mountBuilder($('blocklyDiv'));
+    const narrow = window.innerWidth < 900;
+    if (!narrow) document.body.classList.remove('toolbox-open');
+    setToolboxVisible(!narrow || document.body.classList.contains('toolbox-open'));
     resizeBuilder();
-    const ws = getWorkspace();
-    if (ws) {
-      ws.setScale(window.innerWidth < 860 ? 0.62 : 0.78);
-      const root = ws.getBlocksByType('trade_definition', false)[0];
-      if (root) ws.centerOnBlock(root.id);
-    }
+    frameRoot(narrow);
   }
   if (route === 'charts') {
     chart.resize();
@@ -63,6 +77,7 @@ function showRoute(route) {
       $('chartStatus').textContent = err.message;
       log(err.message, 'err');
     });
+    requestAnimationFrame(() => chart.resize());
   }
 }
 
@@ -77,17 +92,72 @@ function renderHeader() {
   const bal = $('headerBalance');
   const conn = $('connectionPill');
   conn.textContent = state.connection === 'online' ? 'Live' : state.connection === 'reconnecting' ? 'Reconnecting' : 'Offline';
-  conn.className = 'pill ' + (state.connection === 'online' ? 'demo' : '');
-  if (!account.isLoggedIn()) {
+  $('connectionDot').className = 'status-dot ' + (state.connection === 'online' ? 'on' : 'off');
+  const loggedIn = account.isLoggedIn();
+  $('btnHeaderLogin').classList.toggle('hidden', loggedIn);
+  $('btnHeaderToken').classList.toggle('hidden', loggedIn);
+  $('signupLink').classList.toggle('hidden', loggedIn);
+  $('btnHeaderLogout').classList.toggle('hidden', !loggedIn);
+  if (!loggedIn) {
     pill.textContent = 'Guest';
-    pill.className = 'pill';
+    pill.className = 'account-chip';
     bal.textContent = '—';
     return;
   }
   const current = account.active();
   pill.textContent = current.demo ? 'Demo' : 'Real';
-  pill.className = 'pill ' + (current.demo ? 'demo' : 'real');
+  pill.className = 'account-chip ' + (current.demo ? 'demo' : 'real');
   bal.textContent = money(state.balance, state.currency);
+}
+
+function driveFileId(value) {
+  const text = String(value || '').trim();
+  const patterns = [
+    /\/file\/d\/([a-zA-Z0-9_-]+)/,
+    /[?&]id=([a-zA-Z0-9_-]+)/,
+    /^([a-zA-Z0-9_-]{20,})$/,
+  ];
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match) return match[1];
+  }
+  return '';
+}
+
+async function loadDriveXml(link) {
+  const id = driveFileId(link);
+  if (!id) throw new Error('Paste a Google Drive file link.');
+  const urls = [
+    'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(id),
+    'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(id) + '&export=download',
+  ];
+  let lastError = null;
+  for (const url of urls) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Drive returned ' + response.status);
+      const text = await response.text();
+      if (!text.includes('<xml') && !text.includes('<block')) throw new Error('That Drive file is not a Blockly XML bot.');
+      return text;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw new Error('Google Drive blocked the download. Save the XML file, then use My computer.');
+}
+
+function setRunTab(name) {
+  document.querySelectorAll('[data-run-tab]').forEach((button) => {
+    button.classList.toggle('active', button.getAttribute('data-run-tab') === name);
+  });
+  ['summary', 'transactions', 'journal'].forEach((tab) => {
+    $('run-' + tab).classList.toggle('active', tab === name);
+  });
+}
+
+function tickClock() {
+  const now = new Date();
+  $('clockLabel').textContent = now.toISOString().slice(0, 19).replace('T', ' ') + ' GMT';
 }
 
 function renderAccount() {
@@ -149,8 +219,7 @@ async function openXmlFile(file) {
   if (!text.includes('<xml') && !text.includes('<block')) throw new Error('That file is not a Blockly XML bot.');
   await ensureBuilder();
   loadXml(text);
-  setState({ botName: file.name });
-  $('loadedBotName').textContent = 'Current bot: ' + file.name;
+  setBotName(file.name);
   location.hash = '#builder';
   toast('Bot loaded');
 }
@@ -160,10 +229,12 @@ async function boot() {
   engine.promptFn = promptValue;
   document.documentElement.style.setProperty('--bg', CONFIG.COLORS.background);
   document.documentElement.style.setProperty('--surface', CONFIG.COLORS.surface);
-  document.documentElement.style.setProperty('--mint', CONFIG.COLORS.mint);
-  document.documentElement.style.setProperty('--gold', CONFIG.COLORS.gold);
+  document.documentElement.style.setProperty('--accent', CONFIG.COLORS.mint);
+  document.documentElement.style.setProperty('--warn', CONFIG.COLORS.gold);
   document.documentElement.style.setProperty('--danger', CONFIG.COLORS.danger);
   document.documentElement.style.setProperty('--text', CONFIG.COLORS.text);
+  tickClock();
+  setInterval(tickClock, 1000);
 
   fillSymbols($('chartSymbol'));
   fillSymbols($('qsSymbol'));
@@ -182,6 +253,14 @@ async function boot() {
   });
 
   window.addEventListener('hashchange', () => showRoute(routeFromHash()));
+  window.addEventListener('resize', () => {
+    if (routeFromHash() === 'builder') {
+      const narrow = window.innerWidth < 900;
+      setToolboxVisible(!narrow || document.body.classList.contains('toolbox-open'));
+      resizeBuilder();
+    }
+    if (routeFromHash() === 'charts') chart.resize();
+  });
   document.querySelectorAll('[data-nav]').forEach((el) => {
     el.addEventListener('click', (event) => {
       const route = el.getAttribute('data-nav');
@@ -192,6 +271,39 @@ async function boot() {
     });
   });
 
+  $('btnHeaderLogin').addEventListener('click', () => {
+    account.startOAuth().catch((err) => toast(err.message));
+  });
+  $('btnHeaderToken').addEventListener('click', () => { location.hash = '#account'; });
+  $('btnHeaderLogout').addEventListener('click', () => account.logout());
+  $('btnDrive').addEventListener('click', () => $('driveModal').classList.add('open'));
+  $('driveCancel').addEventListener('click', () => $('driveModal').classList.remove('open'));
+  $('driveLoad').addEventListener('click', async () => {
+    try {
+      const text = await loadDriveXml($('driveUrl').value);
+      await ensureBuilder();
+      loadXml(text);
+      setBotName('Google Drive bot');
+      $('driveModal').classList.remove('open');
+      location.hash = '#builder';
+      toast('Bot loaded');
+    } catch (err) {
+      toast(err.message);
+      log(err.message, 'err');
+    }
+  });
+  $('btnRisk').addEventListener('click', () => $('riskModal').classList.add('open'));
+  $('riskClose').addEventListener('click', () => $('riskModal').classList.remove('open'));
+  document.querySelectorAll('[data-run-tab]').forEach((button) => {
+    button.addEventListener('click', () => setRunTab(button.getAttribute('data-run-tab')));
+  });
+  $('btnResetStats').addEventListener('click', () => {
+    if (engine.running) {
+      toast('Stop the bot before resetting the summary.');
+      return;
+    }
+    engine.resetStats();
+  });
   $('btnImport').addEventListener('click', () => $('xmlFile').click());
   $('btnLoadXml').addEventListener('click', () => $('xmlFile').click());
   $('xmlFile').addEventListener('change', async (event) => {
@@ -203,8 +315,7 @@ async function boot() {
   $('btnScratch').addEventListener('click', async () => {
     await ensureBuilder();
     loadXml(await loadStrategyXml('starter'));
-    setState({ botName: 'starter' });
-    $('loadedBotName').textContent = 'Current bot: starter';
+    setBotName('starter');
     location.hash = '#builder';
   });
   $('btnQuick').addEventListener('click', () => $('quickModal').classList.add('open'));
@@ -220,8 +331,7 @@ async function boot() {
         stake: Number($('qsStake').value || 1),
       });
       const name = QUICK_STRATEGIES.find((item) => item.id === id).name;
-      setState({ botName: name });
-      $('loadedBotName').textContent = 'Current bot: ' + name;
+      setBotName(name);
       $('quickModal').classList.remove('open');
       location.hash = '#builder';
       toast(name + ' loaded');
@@ -230,13 +340,17 @@ async function boot() {
       log(err.message, 'err');
     }
   });
+  $('btnBlocks').addEventListener('click', () => {
+    const open = !document.body.classList.contains('toolbox-open');
+    document.body.classList.toggle('toolbox-open', open);
+    setToolboxVisible(open);
+    resizeBuilder();
+  });
   $('btnSaveXml').addEventListener('click', () => downloadXml((getState().botName || 'tradenova-bot') + '.xml'));
   $('btnResetBot').addEventListener('click', async () => {
     loadXml(await loadStrategyXml('starter'));
-    setState({ botName: 'starter' });
-    $('loadedBotName').textContent = 'Current bot: starter';
+    setBotName('starter');
   });
-  $('btnGoRun').addEventListener('click', () => { location.hash = '#run'; });
   $('chartSymbol').addEventListener('change', () => {
     chart.load($('chartSymbol').value).catch((err) => {
       $('chartStatus').textContent = err.message;
@@ -290,6 +404,7 @@ async function boot() {
   }
 
   await ensureBuilder();
+  setBotName(localStorage.getItem('tradenova.botName') || 'starter');
   if (!location.hash) location.hash = '#dashboard';
   showRoute(routeFromHash());
   account.publish();

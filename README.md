@@ -12,7 +12,7 @@ Then visit `http://127.0.0.1:8080`.
 
 ## What is included
 
-- Dashboard with XML import, a blank bot, and quick strategies
+- Dashboard with XML import from this computer or a Google Drive link, Bot Builder, and quick strategies
 - Blockly bot builder with save and load
 - Live synthetic-index charts
 - Run panel with transactions, profit and loss, and a journal

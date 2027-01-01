@@ -16,12 +16,12 @@ export const CONFIG = {
 
   /* ★ BRAND COLORS */
   COLORS: {
-    background: '#07141c',
-    surface: '#102430',
-    mint: '#3ee0b0',
-    gold: '#f2c14e',
-    danger: '#ff6b7d',
-    text: '#e7f3f6',
+    background: '#ffffff',
+    surface: '#ffffff',
+    mint: '#1f6f8b',
+    gold: '#f5c518',
+    danger: '#d92d20',
+    text: '#1f2933',
   },
 
   /* ★ COMMUNITY LINKS

@@ -15,14 +15,19 @@ export const chart = {
       return;
     }
     this.chart = window.LightweightCharts.createChart(container, {
-      layout: { background: { color: '#0b1c27' }, textColor: '#c5dbe3' },
-      grid: { vertLines: { color: '#163140' }, horzLines: { color: '#163140' } },
-      rightPriceScale: { borderColor: '#234556' },
-      timeScale: { borderColor: '#234556', timeVisible: true, secondsVisible: true },
+      layout: { background: { color: '#ffffff' }, textColor: '#4b5563' },
+      grid: { vertLines: { color: '#eef1f3' }, horzLines: { color: '#eef1f3' } },
+      rightPriceScale: { borderColor: '#e2e5e8' },
+      timeScale: { borderColor: '#e2e5e8', timeVisible: true, secondsVisible: true },
       width: container.clientWidth,
       height: container.clientHeight || 320,
     });
-    this.series = this.chart.addLineSeries({ color: '#3ee0b0', lineWidth: 2 });
+    this.series = this.chart.addAreaSeries({
+      lineColor: '#1f2933',
+      topColor: 'rgba(31, 41, 51, 0.16)',
+      bottomColor: 'rgba(31, 41, 51, 0.02)',
+      lineWidth: 2,
+    });
     window.addEventListener('resize', () => this.resize());
   },
 
